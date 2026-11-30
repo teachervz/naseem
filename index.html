@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مكتبة لغتي">
+<title>مكتبة دروس لغتي</title>
+
+<!--
+╔══════════════════════════════════════════════════════════════════╗
+║  مكتبة الدروس — الصفحة الرئيسية                                    ║
+║  لإضافة درس جديد: انسخي سطرًا في قائمة LESSONS أسفل الصفحة،        ║
+║  وغيّري اسم الملف (file) والعنوان والوصف وعدد الشرائح.            ║
+╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --p900:#5c2547; --p800:#7a3260; --p700:#a14a7c; --p600:#c2669a; --p500:#d98bb5;
+  --p300:#efbcd6; --p200:#f7d8e7; --p100:#fdf0f6;
+  --y500:#b39ae6; --y300:#ddd0f7;
+  --frame:#f3cfdc; --ink:#3d2637;
+  --f-text:'Noto Naskh Arabic','Traditional Arabic','Geeza Pro','Times New Roman',serif;
+  --f-ui:'Tajawal','Segoe UI','Geeza Pro',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font-family:var(--f-ui);color:var(--ink);-webkit-font-smoothing:antialiased;
+  background:var(--frame);
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+          max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* الورقة المربّعة — نفس ثيم العروض */
+.paper{position:relative;max-width:1180px;margin:0 auto;min-height:calc(100dvh - 32px);
+  border:6px solid #fff;border-radius:32px;box-shadow:0 14px 34px rgba(122,50,96,.16);
+  background-color:#fffafd;
+  background-image:linear-gradient(rgba(194,102,154,.09) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(194,102,154,.09) 1px,transparent 1px);
+  background-size:28px 28px;
+  padding:clamp(28px,5vw,56px) clamp(16px,4vw,48px) 40px;overflow:hidden}
+.paper::before{content:'';position:absolute;inset:12px;border:2px dashed var(--p300);border-radius:24px;pointer-events:none}
+
+.deco{position:absolute;pointer-events:none;user-select:none}
+.d-bow{top:-14px;left:50%;transform:translateX(-50%);width:clamp(90px,13vw,150px)}
+.d-notebook{top:10px;right:10px;width:clamp(56px,8vw,100px);transform:rotate(8deg)}
+.d-pens{top:8px;left:12px;width:clamp(50px,7vw,86px)}
+.d-flowers{bottom:-6px;right:-6px;width:clamp(90px,13vw,170px)}
+.d-cup{bottom:4px;left:6px;width:clamp(60px,8vw,104px)}
+
+/* الترويسة */
+header{position:relative;text-align:center;margin:clamp(30px,5vw,46px) 0 clamp(22px,4vw,36px)}
+.pill{display:inline-block;font:800 clamp(14px,1.8vw,18px) var(--f-ui);color:var(--p800);
+  background:#fff;border:2px solid var(--p300);padding:6px 20px;border-radius:99px}
+h1{font:700 clamp(36px,6.4vw,72px)/1.35 var(--f-text);color:var(--p800);margin:12px 0 6px;
+  text-shadow:0 4px 0 var(--y300)}
+.teacher{display:inline-flex;align-items:center;gap:8px;font:700 clamp(16px,2vw,21px) var(--f-ui);color:var(--p700);
+  background:var(--p100);border:2px solid var(--p200);padding:8px 20px;border-radius:16px;margin-top:6px}
+.count{margin-top:10px;font:600 15px var(--f-ui);color:var(--p600)}
+
+/* بطاقات الدروس */
+.shelf{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:clamp(16px,2.4vw,28px);
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.lesson{--c900:var(--p900);--c700:var(--p700);--c500:var(--p500);--c300:var(--p300);--c100:var(--p100);--acc:var(--y300)}
+.lesson.purple{--c900:#3b2263;--c700:#6a45a8;--c500:#9a7fd6;--c300:#cdb8ee;--c100:#f4eefc;--acc:#fbe59a}
+.card{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit;
+  background:#fff;border:3px solid var(--c300);border-radius:28px;overflow:hidden;
+  box-shadow:0 8px 0 var(--c300);transition:transform .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent}
+.card:hover{transform:translateY(-5px);box-shadow:0 13px 0 var(--c300)}
+.card:active{transform:translateY(2px);box-shadow:0 4px 0 var(--c300)}
+.card:focus-visible{outline:4px solid var(--c500);outline-offset:4px}
+.cover{position:relative;height:150px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--c100),var(--acc));border-bottom:3px dashed var(--c300)}
+.cover img{max-height:118px;max-width:60%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));
+  transition:transform .3s ease}
+.card:hover .cover img{transform:rotate(-4deg) scale(1.05)}
+.num{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  font:900 20px var(--f-ui);color:#fff;background:var(--c700);box-shadow:0 4px 0 var(--c900)}
+.slides{position:absolute;bottom:12px;left:14px;font:800 13px var(--f-ui);color:var(--c700);
+  background:#fff;padding:4px 12px;border-radius:99px}
+.body{flex:1;display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px}
+.tag{font:800 13px var(--f-ui);color:var(--c700)}
+.body h2{margin:0;font:700 clamp(25px,2.6vw,30px)/1.45 var(--f-text);color:var(--c900)}
+.body p{margin:0;font:600 16px/1.6 var(--f-ui);color:#6b5566}
+.go{margin-top:auto;padding-top:14px}
+.go span{display:flex;align-items:center;justify-content:center;gap:8px;
+  font:800 18px var(--f-ui);color:#fff;background:var(--c700);padding:12px 18px;border-radius:16px;
+  box-shadow:0 5px 0 var(--c900)}
+
+footer{position:relative;text-align:center;margin:34px auto 0;max-width:70%;font:600 14px/1.7 var(--f-ui);color:var(--p700)}
+@media (max-width:640px){ footer{max-width:100%;margin-bottom:96px} }
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="paper">
+  <img class="deco d-bow" src="theme/bow.png.webp" alt="">
+  <img class="deco d-notebook" src="theme/notebook.png" alt="">
+  <img class="deco d-pens" src="theme/pens.png" alt="">
+  <img class="deco d-flowers" src="theme/flowers-left.png" alt="">
+  <img class="deco d-cup" src="theme/cup-books.png" alt="">
+
+  <header>
+    <span class="pill">لغتي الجميلة 🌷</span>
+    <h1>مكتبةُ الدُّروسِ</h1>
+    <div class="teacher">👩‍🏫 المعلّمة: نسيم الشهراني</div>
+    <div class="count" id="count"></div>
+  </header>
+
+  <ul class="shelf" id="shelf" aria-label="الدروس"></ul>
+
+  <footer>
+    📱 للعرضِ من الجوالِ: افتحي الدرسَ ثمّ لُفّي الجوالَ بالعرضِ
+  </footer>
+</main>
+
+<script>
+/* ⚙️ قائمة الدروس — بالترتيب الذي تظهر به في المكتبة */
+const LESSONS = [
+  { file:'index-fael.html',    title:'الفَاعِلُ',
+    tag:'الوظيفةُ النّحويّةُ • الدّرسُ الخامسُ',
+    desc:'الرّكنُ الثّاني من أركانِ الجملةِ الفعليّةِ، وعلامةُ رفعِه الضّمّةُ.',
+    slides:28, img:'theme/notebook.png' },
+  { file:'index-up.html',      title:'رَفْعُ الفَاعِلِ بِالعَلَامَاتِ الفَرْعِيَّةِ',
+    tag:'الوظيفةُ النّحويّةُ',
+    desc:'الألفُ في المثنّى، والواوُ في جمعِ المذكّرِ السّالمِ والأسماءِ الخمسةِ.',
+    slides:32, img:'theme/book.png' },
+  { file:'index-machine.html', title:'اسْمُ الآلَةِ',
+    tag:'الصّنفُ اللّغويُّ • المشتقّاتُ', color:'purple',
+    desc:'تعريفُ اسمِ الآلةِ، وأوزانُه، والمشتقُّ والجامدُ منه.',
+    slides:26, img:'theme/pencils.png' },
+];
+
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+document.getElementById('count').textContent = `📚 ${ar(LESSONS.length)} دروس تفاعليّة`;
+document.getElementById('shelf').innerHTML = LESSONS.map((l, i) => `
+  <li class="lesson ${l.color || ''}">
+    <a class="card" href="${l.file}">
+      <div class="cover">
+        <span class="num">${ar(i + 1)}</span>
+        <img src="${l.img}" alt="" onerror="this.remove()">
+        <span class="slides">🎞️ ${ar(l.slides)} شريحة</span>
+      </div>
+      <div class="body">
+        <span class="tag">${l.tag}</span>
+        <h2>${l.title}</h2>
+        <p>${l.desc}</p>
+        <div class="go"><span>ابدئي العرضَ 🚀</span></div>
+      </div>
+    </a>
+  </li>`).join('');
+</script>
+</body>
+</html>
